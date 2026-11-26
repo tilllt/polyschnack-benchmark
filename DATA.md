@@ -70,6 +70,14 @@ Each sample in `dataset/manifest.json` carries `quelle` (`cv`, `tts`, `calibrati
 
 ## Audio format
 
-16 kHz mono, 16-bit PCM WAV, uncompressed, so every system receives exactly the same bytes.
-`dataset/SHA256SUMS` pins each file; `scripts/fetch_dataset.sh` checks the archive hash and
-then every file.
+16 kHz mono, 16-bit PCM WAV, uncompressed, so every system receives exactly the same bytes,
+installed as `audio/<sample-id>.wav`. `dataset/SHA256SUMS` pins each file;
+`polyschnack-bench fetch` (or `scripts/fetch_dataset.sh`) checks the archive hash and then
+every file.
+
+`source_path` in the manifest is the *original* file a sample was derived from — for the
+Common Voice part that is still a `.mp3` name, because that is what the corpus ships. It
+documents provenance; the file that is actually played is always `<id>.wav`.
+
+Total audio: 1220.65 s (20.34 min) measured from the frame counts. Runs report
+`audio_s: 1220.7` (sum, one decimal).

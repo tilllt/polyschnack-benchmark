@@ -42,6 +42,8 @@ jobs:
         run: |
           polyschnack-bench list --dataset dataset
           test "$(ls -1 dataset/audio | wc -l)" -eq 207
+      - name: end-to-end smoke test on real audio (mock endpoint)
+        run: ./scripts/smoke_test.sh
       - name: recompute the published summary from the committed run files
         run: |
           polyschnack-bench aggregate --runs results/runs --output /tmp/summary
@@ -49,3 +51,20 @@ jobs:
           test -s /tmp/summary/summary.md
           test -s /tmp/report.html
           diff -u results/summary.md /tmp/summary/summary.md
+
+  pip-install:
+    # the path a user without a checkout takes: install from git, then fetch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install from the repository URL (no checkout)
+        run: pip install "git+https://github.com/${GITHUB_REPOSITORY}.git"
+      - name: fetch and verify the test set
+        working-directory: ${{ runner.temp }}
+        run: |
+          polyschnack-bench fetch --dataset data
+          polyschnack-bench list --dataset data | tail -1
+          test "$(ls -1 data/audio | wc -l)" -eq 207
+          test "$(cat data/archive.sha256)" = "0a4353ef019409e47299c8a6c2a93a85400c5530d5fb410cc0a7a8ebea06d131"

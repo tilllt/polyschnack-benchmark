@@ -10,6 +10,7 @@ from pathlib import Path
 from . import __version__
 from .aggregate import aggregate
 from .client import Endpoint
+from .fetch import DEFAULT_ARCHIVE_SHA256, DEFAULT_BASE, DEFAULT_TAG, fetch_dataset
 from .report import write_report
 from .runner import load_dataset, run_dataset
 
@@ -74,6 +75,22 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_fetch(args: argparse.Namespace) -> int:
+    result = fetch_dataset(
+        args.dataset,
+        tag=args.tag,
+        base=args.base,
+        archive_url=args.archive_url,
+        archive_sha256=args.sha256,
+    )
+    print(f"dataset: {result.dataset}")
+    print(f"audio files: {result.n_audio} ({result.audio_s / 60:.1f} min)")
+    print(f"archive sha256: {result.archive_sha256}")
+    print(f"manifest sha256: {result.manifest_sha256}")
+    print(f"recorded {result.dataset / 'archive.sha256'}")
+    return 0
+
+
 def cmd_list(args: argparse.Namespace) -> int:
     dataset = load_dataset(args.dataset)
     counts: dict[str, int] = {}
@@ -124,6 +141,20 @@ def build_parser() -> argparse.ArgumentParser:
     rep.add_argument("--runs", type=Path, default=Path("results/runs"))
     rep.add_argument("--output", type=Path, default=Path("results/report.html"))
     rep.set_defaults(func=cmd_report)
+
+    fet = sub.add_parser(
+        "fetch", help="install the pinned test set (manifest, checksums, audio)"
+    )
+    fet.add_argument("--dataset", type=Path, default=Path("dataset"))
+    fet.add_argument("--tag", default=DEFAULT_TAG, help="release tag of the audio archive")
+    fet.add_argument(
+        "--base",
+        default=DEFAULT_BASE,
+        help="URL of the folder with manifest.json + SHA256SUMS (raw or local mirror)",
+    )
+    fet.add_argument("--archive-url", default="", help="alternative URL for the audio archive")
+    fet.add_argument("--sha256", default=DEFAULT_ARCHIVE_SHA256, help="expected archive sha256")
+    fet.set_defaults(func=cmd_fetch)
 
     lst = sub.add_parser("list", help="show the categories of a dataset")
     lst.add_argument("--dataset", type=Path, default=Path("dataset"))

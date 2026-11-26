@@ -48,7 +48,22 @@ class Dataset:
 
 
 def wav_duration_s(path: Path) -> float:
-    """Duration from the WAV header (no audio library needed)."""
+    """Duration in seconds, from the frame count when the file is a real WAV.
+
+    ``wave`` is stdlib and only reads headers, so this is exact (frames/rate)
+    and cheap. The raw-header fallback exists for truncated files that
+    :mod:`wave` rejects.
+    """
+    try:
+        import wave
+
+        with wave.open(str(path), "rb") as handle:
+            frames = handle.getnframes()
+            rate = handle.getframerate()
+            if frames and rate:
+                return frames / rate
+    except Exception:
+        pass
     try:
         with open(path, "rb") as handle:
             head = handle.read(64)
@@ -85,6 +100,16 @@ def load_dataset(dataset_dir: Path) -> Dataset:
         manifest=manifest,
         manifest_sha256=hashlib.sha256(raw).hexdigest(),
     )
+
+
+def _read_archive_sha256(dataset_dir: Path) -> str:
+    """The archive hash `fetch` recorded, so runs carry it without a flag."""
+    path = Path(dataset_dir) / "archive.sha256"
+    try:
+        value = path.read_text(encoding="utf-8").strip().split()[0]
+    except (OSError, IndexError):
+        return ""
+    return value if len(value) == 64 else ""
 
 
 def _now() -> str:
@@ -194,8 +219,11 @@ def run_endpoint(
             "testset_version": dataset.manifest.get("testset_version"),
             "release_url": dataset.manifest.get("release_url", ""),
             #: sha256 of the published release archive this audio came from,
-            #: if known — the identity a reader can independently verify
-            "archive_sha256": archive_sha256 or "",
+            #: if known — the identity a reader can independently verify.
+            #: `polyschnack-bench fetch` writes dataset/archive.sha256, so a run
+            #: picks it up without the caller repeating the hash.
+            "archive_sha256": archive_sha256
+            or _read_archive_sha256(dataset.root),
         },
         "backend": {
             "label": endpoint.label,

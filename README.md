@@ -15,6 +15,19 @@ dataset (pinned, SHA256)  ->  polyschnack-bench run  ->  per-sample JSON  ->  su
 
 ## Quick start
 
+Two ways in. Both end with the same 207 files and the same archive hash.
+
+**A — pip only (no clone):**
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install git+https://github.com/tilllt/polyschnack-benchmark   # not on PyPI
+polyschnack-bench fetch --dataset dataset   # manifest + checksums + 47 MB audio, verified
+polyschnack-bench list --dataset dataset
+```
+
+**B — from the repository** (needed to change the harness or the test set):
+
 ```bash
 git clone https://github.com/tilllt/polyschnack-benchmark.git
 cd polyschnack-benchmark
@@ -22,9 +35,15 @@ cd polyschnack-benchmark
 uv venv .venv && source .venv/bin/activate
 uv pip install -e '.[dev]'
 
-./scripts/fetch_dataset.sh          # 47 MB, verifies the archive and every audio file
+./scripts/fetch_dataset.sh          # same download, shell version
 polyschnack-bench list              # categories and sample counts
 ```
+
+`fetch` verifies twice: the archive SHA256 pins *which* build you got, then every
+single WAV is checked against `SHA256SUMS`. It writes `dataset/archive.sha256`, so
+later runs record the archive identity without you repeating the hash.
+Nothing is uploaded anywhere — the only network calls in the whole tool are the
+dataset download and your own transcription endpoint.
 
 Measure one system (here: a local whisper.cpp-style server on `/v1`):
 
@@ -108,7 +127,8 @@ single mean. Mean WER is dominated by long-tail failures by design.
 - **Pinned**: `dataset/manifest.json` (references, category, axis) and `dataset/SHA256SUMS`
   (per-file hashes) are in this repository. Audio comes from one 47 MB archive — tag
   `benchmark-set-v2`, sha256 `0a4353ef019409e47299c8a6c2a93a85400c5530d5fb410cc0a7a8ebea06d131`.
-  `scripts/fetch_dataset.sh` verifies both levels.
+  `polyschnack-bench fetch` (and `scripts/fetch_dataset.sh`) verify both levels and install
+  the audio as `dataset/audio/<sample-id>.wav`, exactly the ids in the manifest.
 - **Held-out**: a small set of own recordings is *not* published and never appears in
   results. If a system scores well here and collapses there, it is overfitted.
 
@@ -135,6 +155,7 @@ benchmark/
   aggregate.py     run files -> summary.json + summary.md (grouped by dataset hash)
   report.py        run files -> self-contained HTML report
   spec/taxonomy.json
+  fetch.py         installs manifest + checksums + audio, verifies both levels
 dataset/           manifest.json (references) + SHA256SUMS (audio hashes)
 scripts/           fetch_dataset.sh, mock_asr_server.py, smoke_test.sh
 results/           runs/ (measured), summary.md, summary.json, report.html
