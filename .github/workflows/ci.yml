@@ -1,0 +1,51 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e '.[dev]'
+      - name: unit tests (metric definitions + end-to-end pipeline)
+        run: python -m pytest -q
+
+  dataset-and-cli:
+    # the pinned archive must stay reachable and the CLI must work on it
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e '.[dev]'
+      - name: fetch and verify the pinned test set
+        run: ./scripts/fetch_dataset.sh
+      - name: dataset shape
+        run: |
+          polyschnack-bench list --dataset dataset
+          test "$(ls -1 dataset/audio | wc -l)" -eq 207
+      - name: recompute the published summary from the committed run files
+        run: |
+          polyschnack-bench aggregate --runs results/runs --output /tmp/summary
+          polyschnack-bench report    --runs results/runs --output /tmp/report.html
+          test -s /tmp/summary/summary.md
+          test -s /tmp/report.html
+          diff -u results/summary.md /tmp/summary/summary.md

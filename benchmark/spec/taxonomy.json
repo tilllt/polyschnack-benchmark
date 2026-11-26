@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "version": "2026-08-04",
+  "note": "Two-axis taxonomy: acoustic channel (how does the recording sound?) and speech content (what is being said?). A sample is one (channel, content) pair; the same eight source clips are degraded into different channels so that channel effects are not confounded with speaker or text.",
+  "axes": {
+    "channel": {
+      "name_de": "Kanal",
+      "description": "Acoustic environment / transmission path",
+      "categories": {
+        "clean": {
+          "name": "Clean / studio",
+          "name_de": "Hochdeutsch",
+          "scenarios": ["clean"]
+        },
+        "telefon": {
+          "name": "Telephone",
+          "name_de": "Telefon",
+          "description_de": "Telefonkanal",
+          "degradations": ["low-pass 3 kHz", "resample 8 kHz"]
+        },
+        "geraeusch": {
+          "name": "Noise / environment",
+          "name_de": "Geräusch",
+          "scenarios": ["strassenlaerm", "babble"],
+          "degradations": ["DEMAND street noise at SNR 10 dB", "DEMAND babble at SNR 8 dB"]
+        },
+        "komprimiert": {
+          "name": "Codec / compressed",
+          "name_de": "Komprimiert",
+          "degradations": ["MP3 32 kbps", "Opus 16 kbps"]
+        },
+        "transport": {
+          "name": "Transport",
+          "name_de": "Transport",
+          "scenarios": ["oepnv", "flugzeug", "auto", "hubschrauber"],
+          "degradations": ["DEMAND vehicle / cabin noise at SNR 8-10 dB"]
+        },
+        "broadcast": {
+          "name": "Broadcast / media",
+          "name_de": "Broadcast",
+          "scenarios": ["radio", "film", "funk", "pa"],
+          "degradations": ["band-pass + squelch gate", "overdrive + echo"]
+        },
+        "nachhall": {
+          "name": "Reverberation",
+          "name_de": "Nachhall",
+          "scenarios": ["hall"],
+          "degradations": ["large-hall echo"]
+        },
+        "vintage": {
+          "name": "Vintage media",
+          "name_de": "Vintage",
+          "scenarios": ["schallplatte", "tonband"],
+          "degradations": ["vinyl crackle + rumble", "tape hiss + wow/flutter + saturation"]
+        }
+      }
+    },
+    "content": {
+      "name_de": "Inhalt",
+      "description": "Speech content / difficulty",
+      "categories": {
+        "allgemein": {"name": "General", "name_de": "Allgemein"},
+        "akzent": {"name": "Accents", "name_de": "Akzente"},
+        "jugend": {"name": "Youth voices", "name_de": "Jugendstimmen"},
+        "schnell": {"name": "Fast speech", "name_de": "Schnelles Sprechen", "degradations": ["atempo 1.4"]},
+        "zahlen": {"name": "Numbers & codes", "name_de": "Zahlen & Codes"},
+        "fachsprache": {"name": "Domain vocabulary", "name_de": "Fachsprache", "scenarios": ["medizin", "jura"]},
+        "codeswitch": {"name": "Code-switching", "name_de": "Sprachmischung"},
+        "durchsagen": {"name": "Announcements", "name_de": "Durchsagen"}
+      }
+    }
+  },
+  "categories": {
+    "clean": {"name": "Clean German", "channel": "clean", "content": "allgemein", "samples": 8},
+    "telefon": {"name": "Telephone", "channel": "telefon", "content": "allgemein", "samples": 8},
+    "strassenlaerm": {"name": "Street noise", "channel": "geraeusch", "content": "allgemein", "samples": 8},
+    "babble": {"name": "Cafe babble", "channel": "geraeusch", "content": "allgemein", "samples": 8},
+    "komprimiert": {"name": "Compressed", "channel": "komprimiert", "content": "allgemein", "samples": 13},
+    "oepnv": {"name": "Public transport", "channel": "transport", "content": "allgemein", "samples": 8},
+    "flugzeug": {"name": "Aircraft cabin", "channel": "transport", "content": "allgemein", "samples": 8},
+    "auto": {"name": "Car", "channel": "transport", "content": "allgemein", "samples": 8},
+    "hubschrauber": {"name": "Helicopter", "channel": "transport", "content": "allgemein", "samples": 8},
+    "hall": {"name": "Reverberation", "channel": "nachhall", "content": "allgemein", "samples": 8},
+    "radio": {"name": "AM radio", "channel": "broadcast", "content": "allgemein", "samples": 8},
+    "film": {"name": "Film archive", "channel": "broadcast", "content": "allgemein", "samples": 8},
+    "funk": {"name": "Radio dispatch", "channel": "broadcast", "content": "durchsagen", "samples": 8},
+    "pa": {"name": "Station announcements", "channel": "broadcast", "content": "durchsagen", "samples": 8},
+    "schallplatte": {"name": "Vinyl", "channel": "vintage", "content": "allgemein", "samples": 8},
+    "tonband": {"name": "Tape", "channel": "vintage", "content": "allgemein", "samples": 8},
+    "akzent": {"name": "Regional accents", "channel": "clean", "content": "akzent", "samples": 8},
+    "kinder": {"name": "Youth voices", "channel": "clean", "content": "jugend", "samples": 8},
+    "schnell": {"name": "Fast speech", "channel": "clean", "content": "schnell", "samples": 10},
+    "zahlen": {"name": "Numbers & codes", "channel": "clean", "content": "zahlen", "samples": 10},
+    "medizin": {"name": "Medical", "channel": "clean", "content": "fachsprache", "samples": 10},
+    "jura": {"name": "Legal", "channel": "clean", "content": "fachsprache", "samples": 10},
+    "mixed": {"name": "German/English", "channel": "clean", "content": "codeswitch", "samples": 10},
+    "calibration": {"name": "Calibration", "channel": "clean", "content": "allgemein", "samples": 4},
+    "fqs_de": {"name": "Interview excerpt (DE)", "channel": "clean", "content": "allgemein", "samples": 2},
+    "fqs_en": {"name": "Interview excerpt (EN)", "channel": "clean", "content": "allgemein", "samples": 2}
+  }
+}

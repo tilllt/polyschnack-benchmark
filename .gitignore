@@ -1,0 +1,20 @@
+# dataset audio is downloaded, never committed
+dataset/audio/
+dataset/*.zip
+
+# python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# local endpoint configs can contain hostnames and key env names
+endpoints.json
+endpoints.local.json
+
+# editor / os
+.DS_Store
+.idea/
+.vscode/
